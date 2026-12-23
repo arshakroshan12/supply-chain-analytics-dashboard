@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 220" fill="none" stroke-linejoin="round">
+  <defs>
+    <pattern id="grid" width="38" height="22" patternUnits="userSpaceOnUse">
+      <path d="M0 0 38 22M0 22 38 0" stroke="#385893" stroke-width=".55"/>
+    </pattern>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".48" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="fade"><rect width="250" height="220" fill="url(#sky)"/></mask>
+    <g id="box" stroke="#608fee" stroke-width="1.25">
+      <path fill="#1a3c80" d="M0 0 -32 -18V-54L0 -36Z"/>
+      <path fill="#122c64" d="M0 0 32 -18V-54L0 -36Z"/>
+      <path fill="#254e9e" d="M0 -36 32 -54 0 -72 -32 -54Z"/>
+      <path fill="#4679d7" d="M13 -43 19 -47 -13 -65 -19 -61Z"/>
+      <path fill="#3565ba" d="M13 -43 19 -47V-35L13 -31Z"/>
+      <path d="m-26 -27 10 5.5m-10 -1.5 6 3.5" stroke="#81acff"/>
+    </g>
+    <g id="node" fill="#91c4ff"><circle r="7" opacity=".15"/><circle r="3"/></g>
+  </defs>
+  <rect width="250" height="220" fill="url(#grid)" mask="url(#fade)"/>
+  <path d="M-10 89 52 125 143 72 198 104 260 68M-10 172 44 141 125 188 206 141 260 172M52 125 101 153M198 104 121 148" stroke="#649dff" stroke-dasharray="4 4" stroke-width="1.4"/>
+  <use href="#node" x="35" y="115"/><use href="#node" x="68" y="155"/><use href="#node" x="193" y="149"/><use href="#node" x="228" y="87"/>
+  <use href="#box" transform="translate(130 119) scale(1.14)"/>
+  <use href="#box" transform="translate(88 144) scale(1.14)"/>
+  <use href="#box" transform="translate(172 144) scale(1.14)"/>
+  <use href="#box" transform="translate(130 168) scale(1.14)"/>
+  <use href="#box" transform="translate(130 117) scale(1.14)"/>
+</svg>

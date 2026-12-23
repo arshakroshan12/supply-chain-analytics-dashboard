@@ -1,0 +1,188 @@
+@font-face{font-family:InterLocal;src:url("FONT_URL") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --ink:#14213b; --muted:#66758d; --line:#e0e6f0; --blue:#285af4;
+  --card-shadow:0 2px 4px #273c6805,0 1px 2px #273c6804;
+  --ui:InterLocal,-apple-system,BlinkMacSystemFont,sans-serif;
+}
+body,.stApp,.stApp p,.stApp h1,.stApp h2,.stApp button,.stApp input,
+.stApp [data-baseweb="select"] div,[data-testid="stPopoverBody"] p {font-family:var(--ui)}
+.stApp {color:var(--ink);background:#f5f7fb}
+[data-testid="stHeader"]{background:transparent;height:2.75rem;pointer-events:none}
+[data-testid="stHeader"] button {pointer-events:auto}
+[data-testid="stMainBlockContainer"]{max-width:1580px;padding:36px clamp(24px,3vw,56px) 44px;container-type:inline-size}
+[data-testid="stMainBlockContainer"]>.stVerticalBlock {gap:22px}
+.stApp .stHtml :is(h1,h2,p){margin:0;padding:0;color:var(--ink)}
+.stApp .page-heading h1{font-size:clamp(24px,2.15vw,34px);line-height:1.24;letter-spacing:-.045em;font-weight:710}
+.stApp .section h2{font-size:18px;font-weight:655;line-height:1.45;letter-spacing:-.032em}
+.stApp :is(.page-heading,.section) p{font-size:14px;line-height:1.5;margin:6px 0 0;color:var(--muted)}
+/* Navigation */
+[data-testid="stSidebar"] {background:#101e39;color:#fff;border:0}
+[data-testid="stSidebarHeader"]{position:absolute;right:0;top:16px;z-index:2;padding:0 9px}
+[data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"]{color:#bac9e6}
+[data-testid="stSidebarUserContent"]{padding:0 17px}
+[data-testid="stSidebarUserContent"] .stVerticalBlock{
+  min-height:100dvh;padding:0 0 24px;gap:0;
+  background:url("ART_URL") center bottom 98px/100% auto no-repeat;
+}
+.brand {display:flex;align-items:center;gap:11px;padding:30px 10px 29px;font-size:24px;letter-spacing:-.055em;font-weight:710;border-bottom:1px solid #ffffff18}
+.brand img,.brand svg{width:36px;height:38px}
+.nav-caption{text-transform:uppercase;font-size:10.5px;letter-spacing:.14em;font-weight:650;color:#899ebf;margin:31px 15px 14px}
+.st-key-navigation,.st-key-interval{width:100%}
+.st-key-navigation [role=radiogroup]{gap:7px}
+:is(.st-key-navigation,.st-key-interval) [role=radiogroup] label>div:first-child {display:none}
+:is(.st-key-navigation,.st-key-interval) [role=radiogroup] label>div:last-child {padding:0}
+:is(.st-key-navigation,.st-key-interval) [role=radiogroup] label {margin:0;align-items:center;transition:background .15s ease}
+:is(.st-key-navigation,.st-key-interval) [role=radiogroup] label:has(input:focus-visible){outline:2px solid #76aaff;outline-offset:2px}
+.st-key-navigation [role=radiogroup] label {background:transparent;color:#bbc9df;width:100%;border-radius:9px;padding:13px 15px;gap:13px}
+.st-key-navigation [role=radiogroup] label::before {content:"";width:20px;height:20px;background:currentColor;mask-image:var(--nav-icon);mask-size:contain}
+.st-key-navigation [role=radiogroup] label p{font-size:14px;font-weight:510;color:inherit}
+.st-key-navigation [role=radiogroup] label:hover{color:white;background:#1d3052}
+.st-key-navigation [role=radiogroup] label:has(:checked){color:white;background:#2c60f4;box-shadow:0 4px 16px #05133230}
+[data-testid="stSidebarUserContent"] .stElementContainer:has(.source){margin-top:auto;padding-top:200px}
+.source {display:flex;align-items:center;gap:12px;padding:22px 9px 0;border-top:1px solid #ffffff18;font-size:13px}
+.source strong{font-weight:590}
+.source small{display:block;color:#a2b3ce;font-size:12px;margin-top:2px}
+.database,.badge{display:grid;place-items:center;width:36px;height:36px;border-radius:10px}
+.database {color:#b2cdff;background:#203457}
+.database img,.badge img{margin:0}
+/* Report controls */
+.stApp button:is([data-testid=stPopoverButton],[kind=primary]){min-height:42px;border-radius:9px;box-shadow:var(--card-shadow);gap:7px}
+.stApp [data-testid=stPopoverButton]{background:white;color:#34425b;border:1px solid #d9e0eb}
+.stApp button p {font-size:13px;font-weight:560}
+.stApp [data-testid=stPopoverButton]:hover{border-color:#96b2ff;color:var(--blue)}
+.stHorizontalBlock:has(.page-heading){gap:12px}
+.stHorizontalBlock:has(.page-heading)>.stColumn:has(.stPopover){flex:0 0 257px}
+.stHorizontalBlock:has(.page-heading)>.stColumn:has(.stDownloadButton){flex:0 0 135px}
+.stHorizontalBlock:has(.page-heading)>.stColumn:first-child {flex:1 1 auto}
+.st-key-store_picker {max-width:215px}
+.stVerticalBlock:has(>.st-key-store_picker)>.stHorizontalBlock:has(.page-heading){order:-1}
+.stApp :is([data-baseweb=select]>div,[data-baseweb=input]) {background:white;border-color:#dbe2ee;border-radius:9px}
+.stApp [data-testid=stWidgetLabel] p {font-size:13px;font-weight:550}
+/* Metric and report panels */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.stat,.stMain [data-testid=stVerticalBlockBorderWrapper]:has(>div>.stVerticalBlock>.stElementContainer .section),
+.stMain .stVerticalBlock:has(>.stElementContainer .section),
+.stMain :is(.st-key-trend,.st-key-ranking,.st-key-annual){
+  background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--card-shadow)
+}
+.stMain .stVerticalBlock:has(>.stElementContainer .section),
+.stMain :is(.st-key-trend,.st-key-ranking,.st-key-annual){padding:21px 24px}
+.stMain .stColumn .stVerticalBlock:has(>.stElementContainer .section):not(.st-key-annual){padding:0;border:none;box-shadow:none}
+.stat{padding:19px 21px 18px}
+.stat-label{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:550;letter-spacing:-.015em;color:#46536c}
+.badge.blue{color:#285af4;background:#eaf0ff}
+.badge.green{color:#03937b;background:#dff8ef}
+.badge.amber{color:#dd8a09;background:#fff3d8}
+.badge.violet{color:#8053df;background:#f1ebff}
+.stat strong{display:block;margin:14px 0 4px;font-size:clamp(22px,2.44cqw,34px);line-height:1.24;letter-spacing:-.045em;font-weight:680}
+.stat small{font-size:12.5px;color:var(--muted)}
+.st-key-trend {gap:11px}
+.st-key-interval [role=radiogroup]{background:#f1f4f9;border-radius:9px;padding:4px;width:max-content;margin-left:auto;gap:2px;flex-wrap:nowrap}
+.st-key-interval [role=radiogroup] label{padding:6px 15px;border-radius:6px;color:#63718a}
+.st-key-interval [role=radiogroup] label:hover{color:var(--blue)}
+.st-key-interval [role=radiogroup] label p{font-size:12.5px;font-weight:570;line-height:1.45;color:inherit}
+.st-key-interval [role=radiogroup] label:has(:checked){color:var(--blue);background:white;box-shadow:0 1px 4px #172b5524}
+.legend,.legend span{display:flex;align-items:center}
+.legend{gap:22px;color:#5f6f88;font-size:12.5px;margin-bottom:6px}
+.legend span{gap:7px}
+.legend b{color:#344461;font-weight:570}
+.legend span:before{content:"";width:18px;border-top:3px solid #3065f6;border-radius:1px}
+.legend span+span:before{border-top:2px dashed #0aaa95}
+.st-key-ranking,.st-key-annual{min-height:284px}
+.st-key-ranking .stButton{width:max-content;margin-left:auto}
+.st-key-ranking button[kind=tertiary]{box-shadow:none;border:0;color:var(--blue);min-height:28px;padding:0 2px}
+.ranks,.features {display:grid;gap:18px;margin-top:8px}
+.rank{display:grid;align-items:center;gap:14px;grid-template-columns:68px 1fr 84px;font-size:13px;color:#455573;font-weight:510}
+.rank div{border-radius:10px;background:#edf2fb;overflow:hidden}
+.rank i{display:block;height:9px;border-radius:10px;background:#4375fa}
+.rank b{color:#253657;text-align:right;font-weight:590}
+.features .rank{grid-template-columns:115px 1fr 60px}
+.features .rank i{height:12px}
+.annual{display:flex;align-items:center;justify-content:space-around;gap:8%;padding:6px 3% 0}
+.ring{min-width:122px;width:48%;max-width:180px;aspect-ratio:1;border-radius:50%;padding:5%;display:grid}
+.ring div {background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;color:var(--muted);font-size:12px;gap:1px}
+.ring b{font-size:20px;color:var(--ink);letter-spacing:-.045em;font-weight:650}
+.shares{flex:1;max-width:175px}
+.shares div{display:flex;align-items:center;gap:9px;color:#46536c;font-size:14px;padding:12px 0}
+.shares div+div{border-top:1px solid #eef1f7}
+.shares i{width:10px;height:10px;border-radius:50%}
+.shares b{margin-left:auto;font-weight:600;color:var(--ink)}
+:is(.st-key-navigation,.st-key-interval) [role=radiogroup] label div {color:inherit}
+.st-key-navigation [role=radiogroup] label:has(:checked) p{font-weight:600}
+@container (max-width: 955px) {
+  .stats{gap:12px}
+  .stat{padding:16px 14px}
+  .stat-label{gap:8px;font-size:13px}
+  .stat small{font-size:12px}
+  .stMain :is(.st-key-trend,.st-key-ranking,.st-key-annual){padding:18px}
+  .stApp .section h2{font-size:16px}
+  .annual{padding:12px 0;gap:6%}
+  .shares div{font-size:13px}
+  .rank{gap:8px}
+}
+@container (max-width: 815px) {
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stHorizontalBlock:has(.page-heading)>.stColumn:first-child{flex:1 0 100%}
+  .stHorizontalBlock:has(.page-heading){flex-wrap:wrap}
+  .stHorizontalBlock:has(.st-key-ranking)>.stColumn{flex:1 0 100%}
+  .stHorizontalBlock:has(.st-key-ranking){flex-wrap:wrap}
+  .annual{justify-content:center}
+}
+@container (max-width: 480px){
+  .stat{padding:14px 12px}
+  .stat strong{font-size:clamp(15px,5.1cqw,23px);margin:10px 0 3px}
+  .stat small{font-size:11px;line-height:1.4;display:block}
+  .stat-label{font-size:11.5px;gap:6px}
+  .badge{width:27px;height:27px;border-radius:7px;flex-shrink:0}
+  .badge img{width:17px}
+  .stHorizontalBlock:has(.page-heading)>.stColumn:has(.stPopover){flex:1 1 210px}
+  .stHorizontalBlock:has(.page-heading)>.stColumn:has(.stDownloadButton){flex:1 0 105px}
+  .stHorizontalBlock:has(.page-heading) button {padding:5px;gap:2px}
+  .stHorizontalBlock:has(.page-heading) button p{font-size:11.5px}
+  .st-key-interval [role=radiogroup] label{padding:5px 8px}
+  .st-key-interval [role=radiogroup] label p,.legend{font-size:11px}
+  .legend,.rank{gap:8px;font-size:11px}
+  .legend span{gap:4px}
+  .legend span:before{width:11px}
+  .stMain :is(.st-key-trend,.st-key-ranking,.st-key-annual){padding:14px}
+  .st-key-ranking button p{font-size:12px}
+  .stApp .section h2{font-size:15px}
+  .ring b{font-size:16px}
+  .shares div{font-size:12px;gap:5px}
+  .features .rank {grid-template-columns:90px 1fr 50px}
+  .st-key-ranking button [data-testid=stIconMaterial]{display:none}
+}
+@media(max-width:760px){
+  [data-testid="stMainBlockContainer"] {padding:55px 14px 24px}
+  .stHorizontalBlock:has(.page-heading)>.stColumn,
+  :is(.st-key-trend,.st-key-ranking) .stHorizontalBlock>.stColumn{min-width:0!important}
+  :is(.st-key-trend,.st-key-ranking) .stHorizontalBlock{flex-wrap:nowrap;gap:4px}
+  :is(.st-key-trend,.st-key-ranking) .stHorizontalBlock>.stColumn:last-child{flex:0 0 auto;width:max-content}
+  :is(.st-key-trend,.st-key-ranking) .stHorizontalBlock>.stColumn:first-child{flex:1}
+}
+.stApp:has([data-testid=stSidebar][aria-expanded=false]) [data-testid=stMainBlockContainer]{padding-top:75px}
+.st-key-ranking button[kind=tertiary]{flex-direction:row-reverse;gap:6px}
+.st-key-ranking button[kind=tertiary]:hover{text-decoration:underline}
+.st-key-ranking button [data-testid=stIconMaterial]{font-size:17px}
+.st-key-prediction [data-testid=stMetricValue]{font-family:var(--ui);font-weight:650;letter-spacing:-.035em;color:var(--blue)}
+/* Keep navigation identifiable when the sidebar is collapsed. */
+[data-testid=stHeader]:has([data-testid=stExpandSidebarButton]){
+  background:white;border-bottom:1px solid var(--line);height:54px;
+}
+[data-testid=stExpandSidebarButton]::after{
+  content:"SupplyIQ";color:var(--ink);font:700 18px var(--ui);
+  letter-spacing:-.045em;margin-left:10px;
+}
+button[data-testid=stExpandSidebarButton]{width:auto;padding:0 8px}
+.stApp:has([data-testid=stExpandSidebarButton]) [data-testid=stMainBlockContainer]{padding-top:75px}
+@container(max-width:330px){
+  .stat{padding:12px 9px}
+  .stat-label{min-height:36px}
+  .stat-label .badge{width:22px;height:24px}
+  .stat-label,.stat small{font-size:10.5px}
+}
+/* Streamlit supports both direct and wrapped radio labels across releases. */
+.st-key-navigation [role=radiogroup]>div{width:100%}
+:is(.st-key-navigation,.st-key-interval) [role=radiogroup] label{display:flex}
+:is(.st-key-navigation,.st-key-interval) [data-testid=stRadioOption]>div>div:first-child{display:none}
+.st-key-ranking button [data-has-shortcut]{flex-direction:row-reverse}

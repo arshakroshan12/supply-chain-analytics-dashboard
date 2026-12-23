@@ -2,218 +2,167 @@ import streamlit as st
 import pandas as pd
 import joblib
 
-# ----------------------------------
-# PAGE CONFIGURATION
-# ----------------------------------
+import dashboard as ui
+
 st.set_page_config(
-    page_title="Supply Chain Analytics Dashboard",
-    page_icon="📦",
-    layout="wide"
+    page_title="SupplyIQ · Supply Chain Analytics",
+    page_icon=ui.ASSETS / "mark.svg",
+    layout="wide",
 )
 
-# ----------------------------------
 # LOAD DATA & MODEL
-# ----------------------------------
 df = pd.read_csv("walmart_processed.csv")
 model = joblib.load("xgboost_model.pkl")
 
-# ----------------------------------
-# SIDEBAR
-# ----------------------------------
-st.sidebar.title("📦 Supply Chain Analytics")
+page = ui.navigation(df)
 
-page = st.sidebar.radio(
-    "Navigation",
-    [
-        "Overview",
-        "Store Analysis",
-        "Forecasting",
-        "Model Insights"
-    ]
-)
-
-# ==================================
-# OVERVIEW PAGE
-# ==================================
 if page == "Overview":
-
-    st.title("📦 Supply Chain Analytics Dashboard")
+    df = ui.report_header(
+        df,
+        "Supply chain overview",
+        "Sales performance across all Walmart stores.",
+        "overview_dates",
+    )
 
     total_sales = df["Weekly_Sales"].sum()
     avg_sales = df["Weekly_Sales"].mean()
     best_store = df.groupby("Store")["Weekly_Sales"].sum().idxmax()
     num_stores = df["Store"].nunique()
-
-    col1, col2, col3, col4 = st.columns(4)
-
-    col1.metric(
-        "💰 Total Sales",
-        f"${total_sales:,.0f}"
-    )
-
-    col2.metric(
-        "📊 Avg Weekly Sales",
-        f"${avg_sales:,.0f}"
-    )
-
-    col3.metric(
-        "🏆 Best Store",
-        int(best_store)
-    )
-
-    col4.metric(
-        "🏪 Stores",
-        num_stores
-    )
-
-    st.divider()
-
-    st.subheader("📈 Weekly Sales Trend")
-
     sales_trend = df.groupby("Date")["Weekly_Sales"].sum()
 
-    st.line_chart(sales_trend)
+    best_sales = df.loc[df.Store == best_store, "Weekly_Sales"].sum()
+    ui.metrics(
+        [
+            (
+                "money",
+                "blue",
+                "Total sales",
+                f"${total_sales:,.0f}",
+                f"Across {len(sales_trend)} reporting weeks",
+            ),
+            (
+                "Forecasting",
+                "green",
+                "Avg. weekly sales",
+                f"${avg_sales:,.0f}",
+                "Per store, per week",
+            ),
+            (
+                "trophy",
+                "amber",
+                "Top store",
+                f"Store {int(best_store)}",
+                f"${best_sales:,.0f} in sales",
+            ),
+            ("Store Analysis", "violet", "Stores", num_stores, f"{len(df):,} weekly records"),
+        ]
+    )
+    ui.trend(sales_trend)
+    ui.breakdown(df)
 
-# ==================================
-# STORE ANALYSIS PAGE
-# ==================================
 elif page == "Store Analysis":
-
-    st.title("🏪 Store Analysis")
-
-    selected_store = st.selectbox(
-        "Select Store",
-        sorted(df["Store"].unique())
-    )
-
+    with st.container(key="store_picker"):
+        selected_store = st.selectbox(
+            "Select Store",
+            sorted(df["Store"].unique()),
+            format_func=lambda value: f"Store {value}",
+            label_visibility="collapsed",
+        )
     store_data = df[df["Store"] == selected_store]
-
+    store_data = ui.report_header(
+        store_data,
+        "Store analysis",
+        "Explore sales and weekly records for one store.",
+        "store_dates",
+    )
     store_sales = store_data["Weekly_Sales"].sum()
-
-    st.metric(
-        "Store Total Sales",
-        f"${store_sales:,.0f}"
+    store_trend = store_data.groupby("Date")["Weekly_Sales"].sum()
+    peak = pd.Timestamp(store_trend.idxmax()).strftime("%b %d, %Y")
+    ui.metrics(
+        [
+            ("money", "blue", "Total sales", f"${store_sales:,.0f}", f"Store {selected_store}"),
+            (
+                "Forecasting",
+                "green",
+                "Avg. weekly sales",
+                f"${store_trend.mean():,.0f}",
+                "Across selected weeks",
+            ),
+            ("trophy", "amber", "Best week", f"${store_trend.max():,.0f}", f"Week of {peak}"),
+            (
+                "calendar",
+                "violet",
+                "Reporting weeks",
+                len(store_trend),
+                f"{int(store_data.Holiday_Flag.sum())} holiday weeks",
+            ),
+        ]
     )
+    ui.trend(store_trend)
+    with st.container(border=True):
+        ui.section(
+            "Recent records",
+            f"Last {min(len(store_data), 10)} weekly records for Store {selected_store}",
+        )
+        st.dataframe(
+            store_data.tail(10),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Weekly_Sales": st.column_config.NumberColumn("Weekly sales", format="dollar"),
+                "Fuel_Price": "Fuel price",
+                "Holiday_Flag": "Holiday week",
+            },
+        )
 
-    st.subheader(
-        f"Sales Trend - Store {selected_store}"
-    )
-
-    store_trend = store_data.groupby(
-        "Date"
-    )["Weekly_Sales"].sum()
-
-    st.line_chart(store_trend)
-
-    st.subheader("Recent Records")
-
-    st.dataframe(
-        store_data.tail(10),
-        use_container_width=True
-    )
-
-# ==================================
-# FORECASTING PAGE
-# ==================================
 elif page == "Forecasting":
-
-    st.title("🔮 Sales Forecasting")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-
-        store = st.number_input(
-            "Store",
-            min_value=1,
-            max_value=45,
-            value=20
+    ui.title("Sales forecasting", "Estimate weekly sales for a store using the XGBoost model.")
+    with st.container(border=True):
+        ui.section("Store and period")
+        a, b, c = st.columns(3)
+        store = a.number_input("Store", min_value=1, max_value=45, value=20)
+        holiday = b.selectbox(
+            "Holiday week", [0, 1], format_func=lambda value: "Yes" if value else "No"
         )
-
-        holiday = st.selectbox(
-            "Holiday Week",
-            [0, 1]
+        year = c.selectbox("Year", [2010, 2011, 2012])
+        a, b = st.columns(2)
+        month = a.slider("Month", 1, 12, 6)
+        week = b.slider("Week of year", 1, 52, 25)
+    with st.container(border=True):
+        ui.section("Local conditions")
+        a, b = st.columns(2)
+        temp = a.slider("Temperature (°F)", 0.0, 100.0, 60.0)
+        fuel = b.slider("Fuel price ($)", 2.0, 5.0, 3.5)
+        cpi = a.slider("Consumer price index", 120.0, 230.0, 180.0)
+        unemployment = b.slider("Unemployment (%)", 3.0, 15.0, 8.0)
+    if st.button("Predict weekly sales", icon=":material/trending_up:", type="primary"):
+        input_data = pd.DataFrame(
+            {
+                "Store": [store],
+                "Holiday_Flag": [holiday],
+                "Temperature": [temp],
+                "Fuel_Price": [fuel],
+                "CPI": [cpi],
+                "Unemployment": [unemployment],
+                "Year": [year],
+                "Month": [month],
+                "Week": [week],
+            }
         )
-
-        temp = st.slider(
-            "Temperature",
-            0.0,
-            100.0,
-            60.0
-        )
-
-        fuel = st.slider(
-            "Fuel Price",
-            2.0,
-            5.0,
-            3.5
-        )
-
-    with col2:
-
-        cpi = st.slider(
-            "CPI",
-            120.0,
-            230.0,
-            180.0
-        )
-
-        unemployment = st.slider(
-            "Unemployment",
-            3.0,
-            15.0,
-            8.0
-        )
-
-        year = st.selectbox(
-            "Year",
-            [2010, 2011, 2012]
-        )
-
-        month = st.slider(
-            "Month",
-            1,
-            12,
-            6
-        )
-
-        week = st.slider(
-            "Week",
-            1,
-            52,
-            25
-        )
-
-    if st.button("🚀 Predict Weekly Sales"):
-
-        input_data = pd.DataFrame({
-            "Store": [store],
-            "Holiday_Flag": [holiday],
-            "Temperature": [temp],
-            "Fuel_Price": [fuel],
-            "CPI": [cpi],
-            "Unemployment": [unemployment],
-            "Year": [year],
-            "Month": [month],
-            "Week": [week]
-        })
 
         prediction = model.predict(input_data)[0]
+        with st.container(border=True, key="prediction"):
+            ui.section(f"Store {store} · Week {week}, {year}")
+            st.metric("Predicted weekly sales", f"${prediction:,.0f}")
 
-        st.metric(
-            "Predicted Weekly Sales",
-            f"${prediction:,.0f}"
-        )
-
-# ==================================
-# MODEL INSIGHTS PAGE
-# ==================================
 elif page == "Model Insights":
-
-    st.title("🎯 Model Insights")
-
-    st.subheader("Feature Importance")
-
+    left, right = st.columns([5, 1], vertical_alignment="center")
+    with left:
+        ui.title(
+            "Model insights", "See which inputs influence XGBoost and compare model performance."
+        )
+    with right:
+        ui.download(df)
     feature_names = [
         "Store",
         "Holiday_Flag",
@@ -223,48 +172,40 @@ elif page == "Model Insights":
         "Unemployment",
         "Year",
         "Month",
-        "Week"
+        "Week",
     ]
 
-    importance_df = pd.DataFrame({
-        "Feature": feature_names,
-        "Importance": model.feature_importances_
-    })
-
-    importance_df = importance_df.sort_values(
-        by="Importance",
-        ascending=False
+    importance_df = pd.DataFrame(
+        {"Feature": feature_names, "Importance": model.feature_importances_}
     )
 
-    st.bar_chart(
-        importance_df.set_index("Feature")
+    importance_df = importance_df.sort_values(by="Importance", ascending=False)
+
+    with st.container(border=True):
+        ui.section("Feature importance", "Relative weight of each input in the trained model.")
+        ui.feature_bars(importance_df)
+        with st.expander("View exact values"):
+            st.dataframe(importance_df, use_container_width=True, hide_index=True)
+    comparison = pd.DataFrame(
+        {
+            "Model": ["Random Forest", "XGBoost"],
+            "MAE": [62007, 59128],
+            "RMSE": [113945, 94826],
+            "R²": [0.960, 0.972],
+        }
     )
-
-    st.dataframe(
-        importance_df,
-        use_container_width=True
-    )
-
-    st.subheader("Model Comparison")
-
-    comparison = pd.DataFrame({
-        "Model": ["Random Forest", "XGBoost"],
-        "MAE": [62007, 59128],
-        "RMSE": [113945, 94826],
-        "R²": [0.960, 0.972]
-    })
-
-    st.dataframe(
-        comparison,
-        use_container_width=True
-    )
-
-    csv = df.to_csv(index=False)
-
-    st.download_button(
-        label="📥 Download Processed Dataset",
-        data=csv,
-        file_name="walmart_processed.csv",
-        mime="text/csv"
-    )
-
+    with st.container(border=True):
+        ui.section(
+            "Model comparison",
+            "Lower MAE and RMSE mean smaller errors. Higher R² indicates a closer fit.",
+        )
+        st.dataframe(
+            comparison,
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "MAE": st.column_config.NumberColumn(format="dollar"),
+                "RMSE": st.column_config.NumberColumn(format="dollar"),
+                "R²": st.column_config.NumberColumn(format="%.3f"),
+            },
+        )
